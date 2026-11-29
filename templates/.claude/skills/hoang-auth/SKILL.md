@@ -6,7 +6,7 @@ description: >-
   button opens the shared Hoang Auth page (code flow + PKCE, kc_idp_hint, login_hint, prompt=create, ui_locales),
   what an app must never build itself (password fields, password grant, its own sign-up or reset mails, links to
   Keycloak's account pages), the app's account screen (change or set password, passkey, two-factor, recovery codes,
-  link a provider, remove a credential) through kc_action, server-side token checks, sign-out, and a test checklist.
+  link a provider, remove a credential, delete the account) through kc_action, server-side token checks, sign-out, and a test checklist.
   Use for any sign-in, sign-up, sign-out or account-settings work in a Hoang web app, game (Unity) or mobile app,
   and whenever someone says "Hoang Auth", "auth.hoang.jp", "đăng nhập", "đăng ký", "đổi mật khẩu", "liên kết tài
   khoản", "2FA", "passkey", "ログイン", "新規登録", "連携", "sign in with Google / LINE / Apple", "OIDC" or "Keycloak"
@@ -108,6 +108,7 @@ authorize request as sign-in (section 2), plus `kc_action`.
 | Recovery codes (offer them right after two-factor is turned on) | `CONFIGURE_RECOVERY_AUTHN_CODES` | `recovery-authn-codes` |
 | Link Google / Apple / LINE | `idp_link:google`, `idp_link:apple`, `idp_link:line` | (a linked provider) |
 | Remove a passkey or a two-factor method | `delete_credential:<credential id>` (Hoang Auth asks to confirm) | — |
+| Delete my Hoang Account | `delete_account` (Hoang Auth warns that the account is every Hoang app's and asks to confirm) | — |
 
 - The person comes back to `redirect_uri` with `code` and `kc_action_status=success`, `cancelled` or `error`.
   Exchange the code as after a sign-in (or drop it), show a one-line result, then reload the status.
@@ -115,7 +116,12 @@ authorize request as sign-in (section 2), plus `kc_action`.
 - Never offer removing the password, and never remove the last way in. Unlinking a provider is done by the app's
   backend (Admin REST); there is no `kc_action` for it.
 - Never link to Keycloak's own account pages (`/realms/hoang/account/...`): they look nothing like the apps.
-- Deleting the Hoang Account is not available yet (the owner decides later): an app deletes only its own data.
+- Deleting the Hoang Account (owner, 2026-11-30): the app first deletes its own data, then opens `kc_action=delete_account`.
+  After the deletion Hoang Auth does **not** return to the app (no `kc_action_status`): it shows "account deleted" with a
+  "Back to application" link to the client's **Base URL**. So every client needs a Base URL (section 8). A native app
+  either uses its own scheme as the Base URL or closes the system browser itself. Cancel returns with
+  `kc_action_status=cancelled`. The account is gone for every Hoang app; a later Google / Apple / LINE sign-in makes a
+  new account (new `sub`).
 - Two-factor is opt-in. Apps do not add re-authentication of their own before sensitive actions (owner decision,
   2026-11-25).
 
@@ -144,6 +150,8 @@ Send the owner:
 - the platform (web, iOS, Android, Unity);
 - the exact redirect URIs (the web callback, the native `<bundle id>:/oauth2redirect`, the dev URLs);
 - the post-logout redirect URIs;
+- the Base URL: where "Back to application" leads from Hoang Auth's own pages (after deleting the account, error pages):
+  the web home page, or the native app's scheme URL;
 - whether a backend needs to read account status (a service account).
 
 The owner creates a public client with only the standard flow, PKCE S256 and exact redirect URIs (no password
@@ -166,6 +174,8 @@ grant, no implicit flow). Its name is what the Hoang Auth page shows at the top.
 10. Cancel at Google or close the system browser: the app shows its sign-in screen and does not crash.
 11. The app in Japanese: the page is in Japanese (`ui_locales`).
 12. Server: a tampered or expired ID token is refused, a wrong `nonce` is refused, and people are keyed by `sub`.
+13. Delete account: the app's data first, then `kc_action=delete_account`; "Back to application" leads back into the app;
+    signing in again with the same Google account makes a new account.
 
 Hoang Auth has its own end-to-end suite for the shared page (sign-in, sign-up, passwords, passkeys, two-factor,
 linking, sign-out, protocol security). An app tests its own side with this list.
