@@ -94,6 +94,9 @@ any device.
 ## 4. Release and sprint summary
 
 1. Gate: the full test run before production (`npm run verify:full` or the project's equivalent). Deploy.
+   Before a **product or store release** (not a routine deploy) open a gate page for him: `kdev gate new G6|G7
+   --title "…" --file checklist.md` (🚦 Cột mốc, checklist + Go / No-go card; stages from his `stage-gate-dev`
+   skill: during development you decide, G6 QA / G7 release are his).
 2. Each card: `kdev card result R6 F2 --outcome done --summary "<1–3 lines>" --commit <sha>` (`--dod all`, or
    `--dod-na "Item=reason"`). Evidence on a card only when he asked for that detail.
 3. `kdev release add --sha <sha> --req R6 --backup <name>`, `kdev req status R6 released`.
@@ -130,9 +133,20 @@ any device.
 ## Evidence and images
 
 - Images go from disk straight to Kicho: `kdev evidence <R or page id> a.png b.png [--card KEY] [--after <block id>]
-  [--caption …] [--device phone] [--verdict pass]`. Never Read images into the session to check them; verify through
-  the DOM, text and test output (shrink first if a look is really needed).
+  [--caption …] [--device phone] [--verdict pass] [--role before|after] [--ref F2] [--field Env=staging] [--note …]`
+  (`--ref` links a card or test case, `--field` fills the project's evidence fields listed in the hub's "Cài đặt dự
+  án", `--note` = 備考). Never Read images into the session to check them; verify through the DOM, text and test
+  output (shrink first if a look is really needed).
+- Long text output (logs): `kdev log <page id> out.txt --title "…"` (code block, end kept).
 - 2–4 representative images per sprint (on the sprint page); per-card evidence only on request.
+
+## Parallel work
+
+- Several agents or sessions on one R: each works on its own branch / worktree and keeps
+  `docs/99_progress/sessions/<branch>.md` (sisyo rule `docs.md`); Kicho gets nothing per agent.
+- The main session alone writes to Kicho: card results, the sprint summary, system pages. One combined test pass
+  after the merge, then `kdev card result` per card.
+- Parallel sessions can each run kdev, but only on their own R; never two sessions on the same request page.
 
 ## Brainstorm and explanations
 
@@ -160,8 +174,10 @@ kdev answer R6 --quote "…" --file answers.json
 kdev card resolve R6 --file decisions.json | card result R6 KEY --outcome done --summary "…" --commit sha
 kdev sprint new [--title S6] [--goal …] [--req R6] | sprint review S5 --file s5.md [--commit sha] [--end d]
 kdev sprint link [S5] | sprint list
-kdev evidence <R|page id> <files…> [--card KEY] [--after id] [--caption …]
-kdev test R6 --suite S --from out.txt [--commit sha]
+kdev evidence <R|page id> <files…> [--card KEY] [--after id] [--caption …] [--ref F2] [--field K=V] [--note …]
+kdev test R6 --suite S --from out.txt [--card KEY] [--commit sha] | log <page id> out.txt
+kdev gate new G6|G7 --title "…" [--file checklist.md]      before a product / store release
+kdev tasks add|set|list …                   only for projects that opted into task rows
 kdev doc set <architecture|database|clusters|metrics|page id> file.md
 kdev release add --sha <sha> --req R6 [--backup name]
 kdev recall "…" | remember "…" [--company] | memory model
