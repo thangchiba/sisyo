@@ -1356,9 +1356,9 @@ async function cmdCall({ pos }) {
 const HELP = `kdev: Kicho devflow helper (skill kicho-devflow)
   init <project page> [--project Name] [--summary "…"] [--handbook id | --company id]
                                         the project page is the hub: its children + the company's 📘 Quy trình làm việc; writes ${CONFIG} here
-  show                                  requests with their status icons, task counts
-  req new <spec.json>                   card page REQ-NNN (header, summary, decision cards, approval bar) + task rows
-  req adopt <REQ-NNN> <spec.json>       the owner's own REQ page → card page (his notes kept below)
+  show                                  sprints → their requests (status icons), then the inbox
+  req new <spec.json> [--sprint S6|new] request page S5 · R6 · title inside the sprint (task rows only with "tasks": true)
+  req adopt <R6> <spec.json>            the owner's own page in the inbox → card page moved into the sprint
   req new <page.md> --title "…"         Markdown page (old servers; {{REQ}} {{STATUS}} {{DATE}} filled in)
   req read <R5> [--all] [--since t]     open cards only by default (compact get_review) + comments; --full = whole page
   req ack <REQ-NNN>                     "agent read at" on the approval bar
@@ -1367,9 +1367,10 @@ const HELP = `kdev: Kicho devflow helper (skill kicho-devflow)
   remember "<decision>" [--kind …] [--source R5/T1] [--company]   the owner's decision, one line (or --file items.json)
   recall "<question>" [--top 6]         what he already decided (before asking him); fails open
   answer <REQ-NNN> --quote "…" --file answers.json  the owner answered in the chat: record it in the cards ("qua chat")
-  sprint new --title "Sprint N" [--goal …] [--req REQ-…] | sprint review "<Sprint N>" --file review.md | sprint list
+  sprint new [--title S6] [--goal …] [--req R6] | sprint review S5 --file s5.md [--commit sha] [--end d]
+  sprint link [S5] | sprint list        keep the sprint page's request links and multi-select in step
   gate new <G6|G7|…> --title "…" [--file checklist.md]   gate review page with a Go / No-go card
-  doc set <design|dbdesign|page_id> <file.md>         replace a project document page
+  doc set <architecture|database|clusters|metrics|page_id> <file.md>   replace a project document page
   card resolve <REQ> <KEY>… [--status S] [--decided "…"|@file]   or  --file decisions.json ([{key,status,decided}])
   card result <REQ> <KEY> --outcome done|changed|dropped|deferred [--summary @f] [--verification …] [--limits …] [--commit sha] [--dod all|"items"] [--dod-na "i18n=…"]
   evidence <REQ|page> <files…> [--card KEY] [--caption …] [--device phone] [--verdict pass] [--role before|after] [--ref F2] [--field Env=…] [--note …]

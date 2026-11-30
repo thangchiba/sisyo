@@ -24,16 +24,16 @@
 
 ## Docs System
 Two sets of docs (`.claude/rules/docs.md`, sisyo-managed):
-- `docs/` -- for agents: English, as short as possible, paths to code; 3-level routing `MAP.md` → `_summary.md` → detail files.
+- `docs/` -- for agents: English, concise but complete enough that any agent (new session, other worktree) takes over without missing anything; 3-level routing `MAP.md` → `_summary.md` → detail files.
 - Human docs -- for people, in the project's hub (Kicho, skill `kicho-devflow`) when it has one: architecture, main techniques, key numbers, sprint summaries.
 
-Session start -- read in order:
-1. `docs/MAP.md` -- full project scope (~500 tokens)
-2. `docs/99_progress/handoff.md` -- last session context
-3. `docs/99_progress/todo.md` -- active tasks
-4. Read `_summary.md` of relevant folder -- scope at a glance
-5. Load ONLY the detail docs needed for current task
+Session start -- in order:
+1. `docs/MAP.md`, then `docs/99_progress/handoff.md` -- scope, live state, work in progress
+2. `git status`, `git log --oneline -5`, `git worktree list` -- where you are, parallel branches
+3. `docs/99_progress/sessions/<your branch>.md` -- if you continue a parallel branch
+4. `docs/99_progress/todo.md` and the relevant `_summary.md`
+5. ONLY the detail docs needed for the task
 
-During work -- vibe-docs skill keeps `docs/` in sync, bottom-up: detail → `_summary.md` → MAP.md.
+During work -- vibe-docs keeps `docs/` in sync, bottom-up: detail → `_summary.md` → MAP.md (on a parallel branch: detail docs + your session note; the merge pass does the rest).
 
-Before `/clear` -- always write `docs/99_progress/handoff.md` first.
+Before `/clear` or the end of a session -- update `docs/99_progress/handoff.md` (or your session note).

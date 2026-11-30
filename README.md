@@ -7,7 +7,7 @@ Docs auto-update as you build. Token-efficient 3-level routing pattern.
 
 | Set | Readers | Where | Style |
 |---|---|---|---|
-| Agent docs | AI agents | `docs/` in the repo | English, as short as possible, one topic per file, paths to code, 3-level routing |
+| Agent docs | AI agents | `docs/` in the repo | English, concise but complete: any agent (new session, another worktree) takes over without missing anything; one topic per file, paths to code, 3-level routing; a session note per parallel branch |
 | Human docs | the owner, the team | the project's hub (for example a Kicho page tree) | short and plain: architecture, main techniques, key numbers, sprint summaries |
 
 The code is the third source: names that read like a sentence, small functions, and no comments except a note the
@@ -38,6 +38,7 @@ your-project/
     99_progress/todo.md                # Task backlog
     99_progress/handoff.md             # Session recovery
     99_progress/features.md            # Feature log
+    99_progress/sessions/<branch>.md   # One note per parallel branch / worktree (created when needed)
 ```
 
 `SISYO.md` holds the project config. `CLAUDE.md` is untouched if it already exists — sisyo just appends `@SISYO.md` to it.
