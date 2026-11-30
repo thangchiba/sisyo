@@ -53,7 +53,7 @@ GET https://auth.hoang.jp/realms/hoang/protocol/openid-connect/auth
   [&kc_idp_hint=google | apple | line]      provider buttons
   [&login_hint=<email typed in the app>]    an existing account opens at the password step; a new one at sign-up
   [&prompt=create]                          Create account
-  [&prompt=login]                           "use another account"
+  [&prompt=login]                           ask for the password again (not for switching accounts: section 6)
   [&kc_action=<action>]                     the account screen, section 5
 ```
 
@@ -129,8 +129,16 @@ authorize request as sign-in (section 2), plus `kc_action`.
 
 - `GET https://auth.hoang.jp/realms/hoang/protocol/openid-connect/logout?id_token_hint=<ID token>&post_logout_redirect_uri=<registered URL>&client_id=<client>`,
   then clear the app's own session. This ends the Hoang Auth session for every app in that browser.
-- "Use another account" (on mobile, for example): an authorize request with `prompt=login`. There is no need to clear
-  the browser's cookies.
+- The sign-out request also works as one HTTPS call from the app or its server (the ID token as `id_token_hint`, no browser
+  cookie needed): Hoang Auth ends that session on its side.
+- **Another account, or a new one, while someone is signed in: sign out first** (the call above), then open the
+  provider button, "Sign in with Hoang Account" or "Create account" as usual. Over a live session Keycloak 26.8 refuses
+  another account's Google / Apple / LINE ("already authenticated as a different user ... sign out first"), and
+  `prompt=create` makes the new account but does not sign it in. `prompt=login` alone only asks the same person again;
+  switching from there needs "start over" on the page. (Checked by Hoang Auth's tests W01–W07, 2026-11-30.)
+- After a Google / Apple / LINE sign-in the Hoang Auth session cookie lasts only as long as the browser session ("remember
+  me" exists only on the password form). An app keeps its own session (or refresh token) and does not rely on that cookie;
+  when it is gone the person sees the provider again (one tap), never a broken screen.
 
 ## 7. Never
 
@@ -176,6 +184,8 @@ grant, no implicit flow). Its name is what the Hoang Auth page shows at the top.
 12. Server: a tampered or expired ID token is refused, a wrong `nonce` is refused, and people are keyed by `sub`.
 13. Delete account: the app's data first, then `kc_action=delete_account`; "Back to application" leads back into the app;
     signing in again with the same Google account makes a new account.
+14. Switch account: signed in as A, sign out, then Google of B: B is signed in (never "already authenticated as a different
+    user"). The same for Create account.
 
 Hoang Auth has its own end-to-end suite for the shared page (sign-in, sign-up, passwords, passkeys, two-factor,
 linking, sign-out, protocol security). An app tests its own side with this list.
