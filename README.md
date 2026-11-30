@@ -3,6 +3,16 @@
 Smart documentation system for vibe coding with Claude Code.
 Docs auto-update as you build. Token-efficient 3-level routing pattern.
 
+## Two sets of docs
+
+| Set | Readers | Where | Style |
+|---|---|---|---|
+| Agent docs | AI agents | `docs/` in the repo | English, as short as possible, one topic per file, paths to code, 3-level routing |
+| Human docs | the owner, the team | the project's hub (for example a Kicho page tree) | short and plain: architecture, main techniques, key numbers, sprint summaries |
+
+The code is the third source: names that read like a sentence, small functions, and no comments except a note the
+code cannot say (why a workaround exists, where a magic value comes from). Rule: `.claude/rules/docs.md`.
+
 ## Install
 
 ```bash
@@ -18,7 +28,7 @@ your-project/
   SISYO.md                             # Project rules (imported by CLAUDE.md)
   CLAUDE.md                            # Auto-created or updated with @SISYO.md
   .claude/
-    rules/docs.md                      # Doc rules (auto-loaded)
+    rules/docs.md                      # Docs + code rules (auto-loaded)
     rules/agents-and-tests.md          # Models, tests, sessions and deploys (auto-loaded)
     skills/vibe-docs/SKILL.md          # Brain (loaded on trigger)
   docs/
@@ -140,7 +150,7 @@ Optional best-practice guides that Claude loads on demand:
 
 | Skill | Triggers on |
 |---|---|
-| `vibe-docs` | Doc updates, feature changes, session end |
+| `vibe-docs` | Agent docs in `docs/`: doc updates, feature changes, session end |
 | `html-docs` | Generate polished HTML docs (Tailwind, colorful, rounded modern) for devs/users |
 | `terraform-best-practices` | Terraform/AWS: never auto-apply, cost confirm, plan summary, module layout, IAM/SGR/secrets rules |
 | `fastapi-best-practices` | FastAPI backends, REST APIs, Python web services |
