@@ -457,7 +457,7 @@ async function reqNewFromSpec(cfg, spec, opt, adopt = null) {
   const title = opt.title || spec.title || die('the spec needs "title" (or --title)')
   const req = adopt ? adopt.req : await nextReq(cfg)
   const sprint = await sprintFor(cfg, opt.sprint || spec.sprint, spec.sprintGoal || title)
-  const pageTitle = `${sprint ? `${sprint.title} · ` : ''}${req} · ${title}`
+  const pageTitle = `${req} · ${title}`
   const parent = sprint?.id ?? cfg.requests
   const status = spec.status || 'review'
   const [icon] = REQ_STATUS[status] ?? die(`unknown status ${status}`)
@@ -480,8 +480,8 @@ async function reqNewFromSpec(cfg, spec, opt, adopt = null) {
     ...(extra.length ? ['## Đề xuất thêm'] : []),
     ...(spec.plan ? ['## Kế hoạch triển khai', spec.plan] : []),
     '## Duyệt',
-    '## Báo cáo',
-    '_Kết quả của từng mục nằm trong thẻ của mục đó; agent ghi tóm tắt phát hành ở đây._',
+    '## Kết quả',
+    `_Mỗi vòng agent viết một trang con «${req} · Kết quả N»: đã chốt, đã làm, câu hỏi tiếp theo. Thẻ ở trên chỉ ghi trạng thái và link._`,
     ...(spec.raw ? ['## Nguyên văn yêu cầu', quoteBlock(spec.raw)] : []),
   ].join('\n\n')
   let id
@@ -607,8 +607,104 @@ async function cmdReqRead({ pos, opt }) {
     ? await call('get_review', { page_id: req.id, only: opt.all ? 'all' : opt.answered ? 'answered' : 'open', ...(opt.since ? { since: opt.since } : {}) })
     : await call('get_page', { page_id: req.id, max_chars: 60000, ...(opt.markdown ? { format: 'markdown' } : {}) })
   console.log(text)
+  if (compact) {
+    for (const page of await resultPagesOf(req.id)) {
+      const review = await call('get_review', { page_id: page.id, only: opt.all ? 'all' : 'open' }, { soft: true })
+      if (review && !/\b0 cards\b/.test(review)) console.log(`\n${page.title} (${page.id}):\n${review}`)
+    }
+  }
   if (await hasTool('list_comments')) console.log('\n' + (await call('list_comments', { page_id: req.id, include_resolved: !!opt.resolved })))
   else console.log('\n(comments: this Kicho server has no list_comments tool yet; only the page body was read)')
+}
+
+// ---------- result pages (R6, owner 2026-12-02): the request page keeps his answers; each round's outcome and the
+// next questions go to a child page "R6 · Kết quả N", and the cards only get their status and a link ----------
+
+const RESULT_TEMPLATE = [
+  '## Tóm tắt',
+  '_1–3 dòng: đã làm gì, commit, đã lên production chưa._',
+  '## Đã chốt',
+  '_Mỗi mục một dòng theo câu trả lời của anh._',
+  '## Đã làm',
+  '_Mỗi mục: kết quả ngắn, ảnh khi cần, test._',
+  '## Câu hỏi tiếp theo',
+  'Không có.',
+].join('\n\n')
+
+const resultTitle = (req, round) => `${req} · Kết quả ${round}`
+const resultRound = (title) => Number(/· Kết quả (\d+)$/.exec(title)?.[1] ?? 0)
+
+async function resultPagesOf(requestId) {
+  return (await children(requestId)).filter((c) => resultRound(c.title)).map((c) => ({ ...c, round: resultRound(c.title) })).sort((a, b) => a.round - b.round)
+}
+
+const cardKeys = (arg) => String(arg ?? '').split(',').map((k) => k.trim()).filter(Boolean)
+
+async function linkCardsToResult(requestId, keys, resultPageId, status) {
+  if (!keys.length) return
+  const updates = keys.map((key) => ({ key, status, result_page_id: resultPageId }))
+  console.log((await call('resolve_cards', { page_id: requestId, updates })).split('\n').slice(0, 3).join('\n'))
+}
+
+async function listResultOnRequest(requestId, resultPageId) {
+  const { list } = await blocks(requestId, 20000)
+  const head = list.find((b) => b.depth === 0 && b.type === 'heading' && /^(Kết quả|Báo cáo)$/.test(b.text.trim()))
+  const link = { type: 'pageLink', props: { pageId: resultPageId } }
+  if (!head) return call('insert_blocks', { page_id: requestId, position: 'end', blocks: [{ type: 'heading', level: 2, text: 'Kết quả' }, link] })
+  const section = []
+  for (const b of list.slice(list.indexOf(head) + 1)) {
+    if (b.depth === 0 && b.type === 'heading') break
+    if (b.depth === 0) section.push(b)
+  }
+  const lastLink = section.filter((b) => b.type === 'pageLink').at(-1)
+  return call('insert_blocks', { page_id: requestId, after_block_id: (lastLink ?? head).id, blocks: [link] })
+}
+
+async function addFollowUpQuestions(pageId, title, cardsFile) {
+  const spec = JSON.parse(readInput(cardsFile))
+  const cards = Array.isArray(spec) ? spec : (spec.cards ?? die('--cards: a list of cards or {"cards": [...]}'))
+  if (!cards.length) return 0
+  const { list } = await blocks(pageId, 20000)
+  const head = list.find((b) => b.depth === 0 && b.type === 'heading' && b.text.trim() === 'Câu hỏi tiếp theo')
+  const placeholder = head ? list[list.indexOf(head) + 1] : null
+  const out = await callJson('add_cards', { page_id: pageId, ...(head ? { after_block_id: head.id } : {}), cards: cards.map(cardInput) })
+  const added = out?.cards ?? []
+  const lastCard = added.at(-1)?.block_id
+  await call('insert_blocks', { page_id: pageId, ...(lastCard ? { after_block_id: lastCard } : { position: 'end' }), blocks: [{ type: 'approvalBar', props: { req: title } }] })
+  if (placeholder && placeholder.depth === 0 && /^Không có\.?$/.test(placeholder.text.trim())) await call('delete_blocks', { page_id: pageId, block_ids: [placeholder.id] })
+  return added.length
+}
+
+async function cmdResultNew({ pos, opt }) {
+  const cfg = loadConfig()
+  const request = await findRequest(cfg, pos[0] ?? die('usage: kdev result new <R6> [--file result.md] [--cards next.json] [--done A,B] [--status done|doing]'))
+  const req = request.req ?? `R${reqNumber(request.title ?? '') || '?'}`
+  const round = ((await resultPagesOf(request.id)).at(-1)?.round ?? 0) + 1
+  const title = resultTitle(req, round)
+  const markdown = opt.file ? readInput(opt.file) : RESULT_TEMPLATE
+  const text = await call('create_page', { parent_id: request.id, title, icon: '🧾', markdown })
+  const pageId = /page_id ([0-9a-f-]{36})/.exec(text)?.[1] ?? die(`create_page: ${text.slice(0, 200)}`)
+  const questions = opt.cards ? await addFollowUpQuestions(pageId, title, opt.cards) : 0
+  await listResultOnRequest(request.id, pageId)
+  await linkCardsToResult(request.id, cardKeys(opt.done), pageId, opt.status || 'done')
+  console.log(`${title} ${pageId}\n${url(pageId)}\nfollow-up questions ${questions}`)
+}
+
+async function cmdResultLink({ pos, opt }) {
+  const cfg = loadConfig()
+  const request = await findRequest(cfg, pos[0] ?? die('usage: kdev result link <R6> <A,B> [--round N] [--status done|doing|dropped|later]'))
+  const rounds = await resultPagesOf(request.id)
+  const page = (opt.round ? rounds.find((r) => r.round === Number(opt.round)) : rounds.at(-1)) ?? die('no result page yet: kdev result new first')
+  await linkCardsToResult(request.id, cardKeys(pos[1] ?? die('which cards? e.g. A,B')), page.id, opt.status || 'done')
+}
+
+async function cmdResultQuestions({ pos, opt }) {
+  const cfg = loadConfig()
+  const request = await findRequest(cfg, pos[0] ?? die('usage: kdev result questions <R6> <next.json> [--round N]'))
+  const rounds = await resultPagesOf(request.id)
+  const page = (opt.round ? rounds.find((r) => r.round === Number(opt.round)) : rounds.at(-1)) ?? die('no result page yet: kdev result new first')
+  const added = await addFollowUpQuestions(page.id, page.title, pos[1] ?? die('next.json missing'))
+  console.log(`${page.title}: ${added} follow-up question card(s)\n${url(page.id)}`)
 }
 
 /** Tell the owner the answers were read: agentReadAt on the page's approval bar. */
@@ -1371,7 +1467,10 @@ const HELP = `kdev: Kicho devflow helper (skill kicho-devflow)
   sprint link [S5] | sprint list        keep the sprint page's request links and multi-select in step
   gate new <G6|G7|…> --title "…" [--file checklist.md]   gate review page with a Go / No-go card
   doc set <architecture|database|clusters|metrics|page_id> <file.md>   replace a project document page
-  card resolve <REQ> <KEY>… [--status S] [--decided "…"|@file]   or  --file decisions.json ([{key,status,decided}])
+  result new <R6> [--file r.md] [--cards next.json] [--done A,B] [--status S]   child page "R6 · Kết quả N" (summary, decided, done, next questions); cards get status + link
+  result link <R6> <A,B> [--round N] [--status S]   point cards at a result page (default: the latest)
+  result questions <R6> <next.json> [--round N]   follow-up question cards + approval bar on the result page
+  card resolve <REQ> <KEY>… [--status S] [--decided "…"|@file]   old pages only: writes into the card
   card result <REQ> <KEY> --outcome done|changed|dropped|deferred [--summary @f] [--verification …] [--limits …] [--commit sha] [--dod all|"items"] [--dod-na "i18n=…"]
   evidence <REQ|page> <files…> [--card KEY] [--caption …] [--device phone] [--verdict pass] [--role before|after] [--ref F2] [--field Env=…] [--note …]
   test <REQ|page> --suite S (--from out.txt | --passed N --failed N) [--card KEY] [--commit sha]
@@ -1388,6 +1487,7 @@ const twoWord = {
   req: { new: cmdReqNew, adopt: cmdReqAdopt, status: cmdReqStatus, read: cmdReqRead, ack: cmdReqAck },
   tasks: { add: cmdTasksAdd, set: cmdTasksSet, list: cmdTasksList },
   card: { resolve: (a) => cmdCard(a, 'resolve'), result: (a) => cmdCard(a, 'result') },
+  result: { new: cmdResultNew, link: cmdResultLink, questions: cmdResultQuestions },
 }
 const oneWord = { memory: cmdMemory, remember: cmdRemember, recall: cmdRecall, 'init-docs': cmdInitDocs, init: cmdInit, show: cmdShow, evidence: cmdEvidence, test: cmdTest, log: cmdLog, release: cmdRelease, hub: cmdHub, call: cmdCall, answer: cmdAnswer, sprint: cmdSprint, gate: cmdGate, doc: cmdDoc }
 try {

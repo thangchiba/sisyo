@@ -1,5 +1,5 @@
 {
-  "title": "Tóm tắt ngắn của loạt yêu cầu",
+  "title": "Tên ngắn, tối đa 6 từ (trang sẽ là «R6 · tên»)",
   "mode": "review",
   "agent": "Claude Code (Opus 5.5) trên ubuntu1",
   "intro": "",
