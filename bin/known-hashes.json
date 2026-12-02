@@ -158,17 +158,21 @@
   "07e67686b0a75d7cf74b67aae0f816590d15a199c2c3a3eea99bb13025ccb841"
  ],
  ".claude/skills/kicho-devflow/SKILL.md": [
+  "649f2e3b075f030ca2069765a282c65510c247ac4d7e9ee9c92efa9eadc0c901",
   "dd9ef40d8a3023bbbca853025ff425b3c47ab19bdf810a3cd3cddfc363c87491",
   "eef4546dc70d1a5fe2bd5d1649f745f5c49bb982532bc0fcbedf7eb7f4185466"
  ],
  ".claude/skills/kicho-devflow/kdev.mjs": [
   "691d25f21a167a8bbb7119e9209f3d22c15177c998514810750ffc85b3fca4a0",
-  "9d0a909741f28d66c0e96c10ce1a2aa3d590b4a105aec16032bdb012a76aa194"
+  "9d0a909741f28d66c0e96c10ce1a2aa3d590b4a105aec16032bdb012a76aa194",
+  "d582e0f443d0eced47fe73487a8931450189cfdb62bd0962c01ad3e7bab75f12"
  ],
  ".claude/skills/kicho-devflow/templates/handbook.md": [
-  "1ac0b49cbf7646a16848b96ea6df02feaeb8d2fb1af55ebc4c70667093c40667"
+  "1ac0b49cbf7646a16848b96ea6df02feaeb8d2fb1af55ebc4c70667093c40667",
+  "23549e79063b74e5b517ec6a9c704ea11a0d53084ffee8f3a294dbadc89901a0"
  ],
  ".claude/skills/kicho-devflow/templates/request.json": [
+  "7cd77db9a14862491c0cc9c8fba62612feb955f542c1db32b381f3b5a87b1974",
   "df4edc645b483717e5ded44c0b9d5b59c16b62a2a518bddc5f94ceea5012cc17"
  ],
  ".claude/skills/kicho-devflow/templates/request.md": [
