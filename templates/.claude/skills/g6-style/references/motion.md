@@ -33,6 +33,8 @@ use it on the hero (see §2).
 | `animate-tap` | `tap 5s ease-out infinite` | A finger tap: 0–28 % `opacity 0, scale(.4)`; 32 % `opacity .85, scale(.6)`; 48–100 % `opacity 0, scale(1.9)` |
 | `animate-toast` | `toast 5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite` | 0–36 % `opacity 0, translateY(14px) scale(.92)`; 44–86 % visible, no transform; 94–100 % `opacity 0, translateY(-6px)`. Same 5 s clock as `tap`, so it answers the tap. |
 | `animate-scan` | `scan 2.6s ease-in-out infinite` | `translateY(0)` → `translateY(var(--scan-travel, 100%))` → back. Set `--scan-travel` to the height the line runs over (e.g. `[--scan-travel:5.9rem]` over a 104 px QR). |
+| `animate-float-3` | `float 2.4s ease-in-out 3` | `translateY` 0 → -4px → 0, three times then still: a thing that just arrived asks for a look once, never forever |
+| `animate-page-scroll` | `page-scroll 22s ease-in-out infinite` | A tall page capture scrolling inside a phone: 0 %, 12 %, 100 % `translateY(0)`; 50 %, 62 % `translateY(calc(-100% + 100cqh))` (a pause at each end). Needs a size container around it (`[container-type:size]`) so `100cqh` is the screen's height |
 
 Large soft light is always a radial gradient (`bg-[radial-gradient(closest-side,rgb(242_199_110/.32),transparent)]`)
 on a rounded div with `animate-aurora`, never `filter: blur()`: blur on big layers is what makes phones stutter.
@@ -88,7 +90,7 @@ SVG under the tile row (desktop only), `viewBox="0 0 1000 120"`, one path per ti
 - `.scan-down`: a line running down over a photo while it is read (absolute, `h-0.5`, in a relative box).
   `top: 0; animation: scan-down 1.4s ease-in-out infinite alternate`, `top` 0 → `calc(100% - 2px)`.
 
-The behaviour around it is in `sections.md` (Small controls).
+The behaviour around it (order, timing, polling, never overwriting what the user typed) is in `app-screens.md` §10.
 
 ## 6. Reduced motion
 

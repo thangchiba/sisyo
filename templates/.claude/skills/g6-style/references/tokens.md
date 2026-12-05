@@ -64,15 +64,24 @@ Do not use `theme-dark:` as a class on elements: it does not follow a theme pick
 
 ## 4. Tones and their inks
 
-Fills, rings and glows (the same in both themes, `@theme inline` literals):
+Fills, rings and glows (the same in both themes, `@theme inline` literals). The first four make the look; the
+others are the app's status colours and appear small (a badge, an icon, a warning line), never as a surface:
 
-| Tone | Tailwind colour | Value | Meaning |
+| Tone | Tailwind colour | Value | Meaning (one meaning each, everywhere) |
 |---|---|---|---|
-| gold | `gold` | `#f2c76e` | Primary action, selected, done (the CTA key, success ticks) |
-| champagne | `champagne` | `#ecd6a6` | Links, sharing, keyboard focus |
-| bronze | `bronze` | `#e2a47c` | Profile / identity |
-| rose | `rose` | `#f2b8a8` | Rare highlight |
-| on-gold | `on-gold` | `#1a1307` | Text on any gold fill (white on gold fails) |
+| gold | `gold` | `#f2c76e` | Create, done, primary action, selected, progress (the CTA key, success ticks) |
+| champagne | `champagne` | `#ecd6a6` | Links, contact channels, sharing, NFC / QR, keyboard focus |
+| bronze | `bronze` | `#e2a47c` | Profile and identity (profiles, account, editing) |
+| rose | `rose` | `#f2b8a8` | New, themes, templates (rare highlight) |
+| amber | `amber` | `#ffb23e` | In progress, orders, shipping, warnings |
+| coin | `coin` | `#ffd65a` | Paid: plans, payments, receipts, rewards |
+| coral | `coral` | `#ff5c7a` | Danger, delete, errors, reports |
+| info | `info` | `#5aa8ff` | Neutral information (rare) |
+| on-gold | `on-gold` | `#1a1307` | Text on any gold / coin / amber fill (white on gold fails) |
+
+A game layer may add `ember` `#ff6a2b` (streaks; ink `#c2410c` / `#ff6a2b`). Semantic aliases the app's components
+use: `accent` = `var(--c-champagne-ink)` (links, eyebrows), `success` = `var(--c-gold-ink)`, `warning` =
+`var(--c-amber-ink)`, `danger` = `var(--c-coral-ink)`.
 
 Ink stops (coloured text and thin lines; Tailwind `ink-<tone>` = `var(--c-<tone>-ink)`):
 
@@ -83,24 +92,34 @@ Ink stops (coloured text and thin lines; Tailwind `ink-<tone>` = `var(--c-<tone>
 | `--c-bronze-ink` | `#97502d` | `#f0b994` |
 | `--c-rose-ink` | `#a3413a` | `#f6c2b4` |
 | `--c-amber-ink` | `#965400` | `#ffb23e` |
+| `--c-coin-ink` | `#8a6200` | `#ffd65a` |
 | `--c-coral-ink` | `#cc1a40` | `#ff5c7a` |
+| `--c-info-ink` | `#005ec7` | `#5aa8ff` |
 | `--c-sheen-ink` | `#b8862c` | `#fff1c9` |
 
 `--c-sheen-ink` is the bright band of metallic gold text (large text only, 3.2:1 on ivory); it has no Tailwind
-colour of its own, only `bg-gold-ink` (§6) reads it. Coral and amber exist as inks only; where a fill is needed (the
-three dots of a drawn browser bar) use `#ff5c7a` and `#ffb23e` at 70 %.
+colour of its own, only `bg-gold-ink` (§6) reads it. The three dots of a drawn browser bar use `#ff5c7a`, `#ffb23e`
+and `#f2c76e` at 70 %.
 
-Tone scopes pass a tone to a component without building class names. Map `--color-tone: var(--tone, #f2c76e)` and
-`--color-tone-ink: var(--tone-ink, var(--c-gold-ink))` in `@theme inline`, then:
+Tone scopes pass a tone to a component without building class names (`tone-${tone}` on its root, styles written once
+against `--tone` / `--tone-ink`; keep these classes outside any `@layer`, the name is built at runtime). Map
+`--color-tone: var(--tone, #f2c76e)` and `--color-tone-ink: var(--tone-ink, var(--c-gold-ink))` in `@theme inline`,
+then:
 
-| Class | `--tone` | `--tone-ink` |
-|---|---|---|
-| `.tone-gold` | `#f2c76e` | `var(--c-gold-ink)` |
-| `.tone-champagne` | `#ecd6a6` | `var(--c-champagne-ink)` |
-| `.tone-bronze` | `#e2a47c` | `var(--c-bronze-ink)` |
-| `.tone-rose` | `#f2b8a8` | `var(--c-rose-ink)` |
+| Class | `--tone` | `--tone-ink` | `--icon-glow` |
+|---|---|---|---|
+| `.tone-gold` | `#f2c76e` | `var(--c-gold-ink)` | `rgb(242 199 110 / .6)` |
+| `.tone-champagne` | `#ecd6a6` | `var(--c-champagne-ink)` | `rgb(236 214 166 / .6)` |
+| `.tone-bronze` | `#e2a47c` | `var(--c-bronze-ink)` | `rgb(226 164 124 / .6)` |
+| `.tone-rose` | `#f2b8a8` | `var(--c-rose-ink)` | `rgb(242 184 168 / .6)` |
+| `.tone-amber` | `#ffb23e` | `var(--c-amber-ink)` | `rgb(255 178 62 / .6)` |
+| `.tone-coin` | `#ffd65a` | `var(--c-coin-ink)` | `rgb(255 214 90 / .6)` |
+| `.tone-coral` | `#ff5c7a` | `var(--c-coral-ink)` | `rgb(255 92 122 / .6)` |
+| `.tone-mono` | `var(--c-soft)` | `var(--c-body)` | — |
 
-Inside a scope: icon tile `bg-tone/12 ring-1 ring-tone/40 ring-inset` (chips use `/15`), text `text-tone-ink`.
+Inside a scope: icon tile `bg-tone/12 ring-1 ring-tone/40 ring-inset` (chips use `/15`), text `text-tone-ink`, the
+active nav pill `bg-tone/12 ring-1 ring-tone/55 ring-inset`. Glow marks only the active, current or selected thing,
+and every state also has a non-colour cue (icon, text, ring, shape).
 
 ## 5. Depth, scrim and light
 
@@ -132,9 +151,34 @@ dark `radial-gradient(55% 60% at 50% 0%, rgb(242 199 110 / .24), rgb(242 199 110
 
 ## 6. Other theme values and gradient utilities
 
-`@theme` (not inline): `--radius-control: 1rem`, `--radius-card: 1.5rem`, `--text-2xs: 0.625rem` with line height
-`0.875rem`, `--shadow-glow-sm: 0 0 10px rgb(242 199 110 / .25)`, `--shadow-glow: 0 0 18px rgb(242 199 110 / .4)`.
+`@theme` (not inline): `--radius-control: 1rem`, `--radius-card: 1.5rem`, `--radius-sheet: 1.75rem`,
+`--text-2xs: 0.625rem` with line height `0.875rem`, and the glows:
+
+| Token | Value |
+|---|---|
+| `--shadow-glow-sm` | `0 0 10px rgb(242 199 110 / .25)` |
+| `--shadow-glow` | `0 0 18px rgb(242 199 110 / .4)` |
+| `--shadow-glow-lg` | `0 0 28px 2px rgb(242 199 110 / .4), 0 8px 30px rgb(242 199 110 / .25)` |
+| `--shadow-glow-champagne` | `0 0 18px rgb(236 214 166 / .4)` |
+| `--shadow-glow-bronze` | `0 0 18px rgb(226 164 124 / .45)` |
+| `--shadow-glow-rose` | `0 0 18px rgb(242 184 168 / .4)` |
+| `--shadow-glow-coin` | `0 0 18px rgb(255 214 90 / .45)` |
+| `--shadow-glow-coral` | `0 0 18px rgb(255 92 122 / .45)` |
+
 Glow is a signal: the selected, current or primary thing only.
+
+Fonts (`@theme inline`, families from the framework's font loader as variables on `<html>`):
+`--font-sans: var(--font-inter), var(--font-noto-jp), -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN',
+'Yu Gothic', Meiryo, sans-serif`; `--font-display: var(--font-chakra), var(--font-inter), var(--font-noto-jp),
+system-ui, sans-serif` (Chakra Petch for Latin and digits only: prices, numbers, the wordmark, STEP labels, eyebrows;
+Japanese falls back to the text font). A page with a strict speed budget (a public profile) uses system fonts only,
+Latin system fonts first (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', …`): Hiragino has
+no Vietnamese glyphs and stacks the tone marks wrongly, and naming a webfont family there downloads it again.
+
+Tailwind's `slate-*` can be re-pointed at a warm ramp that flips with the theme (light `#fbf8f2 #f4eee4 #e6dccb
+#d2c4a8 #a89a80 #6e6352 #5b5142 #453c30 #3b3327 #241e16 #1c1710` for 50…950, dark `#100d09 #1e1912 #31291d #463a28
+#6f634d #9c8f76 #bfb197 #d3c7b0 #e3d8c3 #f2e9d6 #fbf3e2`), so leftover slate utilities (placeholders use
+`slate-400`) stay readable in dark. Prefer the named tokens in new code.
 
 Gradients as `@utility` classes:
 
@@ -145,9 +189,25 @@ Gradients as `@utility` classes:
 | `bg-gold-ink` | `linear-gradient(120deg, var(--c-gold-ink) 0%, var(--c-sheen-ink) 34%, var(--c-gold-ink) 58%, var(--c-sheen-ink) 80%, var(--c-bronze-ink) 100%)` | Metallic gold TEXT readable in both themes (with `text-gradient`) |
 | `text-gradient` | `-webkit-background-clip: text; background-clip: text; color: transparent` | Turns a gradient background into text colour |
 | `bg-sheen` | `linear-gradient(118deg, transparent 30%, rgb(255 255 255 / .35) 50%, transparent 70%)` | A light band over a surface |
+| `bg-gold-face` | `linear-gradient(160deg, #fff3d1, #f2c76e 55%, #c9973f)` | A small solid gold keycap: a done step, a filled number |
+| `bg-coin-face` | `linear-gradient(160deg, #fff2b0, #ffd65a 50%, #e0a21f)` | The same for paid things (a reward, a receipt mark) |
+| `hex` | `clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)` | Identity medals; glow it with `drop-shadow` on a wrapper (clip-path cuts box-shadow) |
+| `scrollbar-none` | `scrollbar-width: none` + `&::-webkit-scrollbar { display: none }` | Only the screen of a phone mockup (a PC scrollbar inside a drawn phone breaks it); never a normal page |
 
-Base layer: `body { background-color: var(--c-void); color: var(--c-body) }`,
-`:focus-visible { outline: 2px solid var(--c-champagne-ink); outline-offset: 2px }`.
+Base layer:
+
+```css
+html { -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; scroll-padding-top: 4.5rem; }  /* under the sticky header */
+body { background-color: var(--c-void); color: var(--c-body); font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--c-champagne-ink); outline-offset: 2px; }   /* one focus colour: gold means "selected" */
+::selection { background: rgb(242 199 110 / .35); color: var(--c-title); }
+* { scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
+```
+
+The `<head>`: `color-scheme: light dark` and a `theme-color` meta per scheme (`#f7f3ec` / `#0b0906`); with a saved
+choice both metas take that theme's colour. A light / dark switch puts `data-theme` on `<html>`, saves it in
+localStorage, and an inline script in the document head applies it before the first paint (no flash); picking what the
+device already uses clears the saved choice, so the page follows the device again.
 
 ## 7. Surface classes
 
@@ -195,3 +255,27 @@ gets `position: relative; isolation: isolate` and the radius of its child; the r
 
 Wrap the card (`<div class="g6-sweep rounded-[1.75rem]"><div class="g6-card …">`), do not put the class on the card
 itself: the card's own `overflow-hidden` would clip the ring.
+
+**`.icon-glow`** (an icon's halo, the active / current thing only): `overflow: visible; filter: drop-shadow(0 0 6px
+var(--icon-glow, color-mix(in srgb, currentColor 60%, transparent)))`; the tone scopes set `--icon-glow` (§4), and an
+icon outside a scope sets it from its own `data-tone`.
+
+**Tables** (admin, receipts, comparisons): wrap every table in `.table-scroll` (`overflow-x: auto; border: 1px solid
+var(--c-line); border-radius: 12px; background: var(--c-surface)`); `table { border-collapse: collapse; width: 100%;
+min-width: 520px; font-size: 14px }`, cells `border-bottom: 1px solid var(--c-line); padding: 10px 12px; text-align:
+left; vertical-align: top`, `th[scope='row']` `white-space: nowrap; color: var(--c-muted); font-weight: 600;
+background: var(--c-base)`, `thead th` `background: var(--c-raised); font-weight: 700`. The min width scrolls
+sideways inside its frame on a phone instead of squeezing columns.
+
+**`.post-body`** (rendered article HTML: p, h2, h3, ul, ol, blockquote, hr, figure > img, a): `> * + * { margin-top:
+.75em }`; h2 `margin-top: 1.4em; font-size: 1.05rem; font-weight: 700; line-height: 1.4; color: ink-title`; h3
+`margin-top: 1.2em; font-size: .95rem; font-weight: 700`; lists `padding-left: 1.3em` with disc / decimal, `li + li
+{ margin-top: .25em }`; blockquote `border-left: 3px solid color-mix(in srgb, var(--color-ink-gold) 60%,
+transparent); padding-left: .85em; color: ink-soft`; hr a 1 px `line` top border; links `ink-champagne`, underlined
+(offset 2px), `word-break: break-all`; images block, full width, `border-radius: .75rem`. Element styles under one
+class in the page's tokens, so a themed page recolours them too.
+
+**A user's own brand colour** (a public profile page): set `--brand` inline on the page root and derive the text
+stop with `.profile-brand { --brand-ink: color-mix(in oklab, var(--brand), white var(--c-brand-lift)) }`, where
+`--c-brand-lift` is `0%` in light and `45%` in dark, so a dark brand stays readable on black. The user's colour leads
+on their page; the site's gold stays for the site's own controls.
