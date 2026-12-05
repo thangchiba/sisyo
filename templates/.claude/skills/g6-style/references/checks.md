@@ -17,6 +17,21 @@ Use the project's own checks where it has them; the audit below is for projects 
       back mid-word and looks broken).
 - [ ] Network panel on load: no video bytes before a click; images WebP and sized for 2x.
 - [ ] Every QR on the page or in a picture opens a page that exists.
+- [ ] App screens (signed in): each changed screen at 390 px and 1440 px, light and dark, with real-looking data AND
+      the empty, loading, error, locked (free account) and saving states; a long name, a long English / Vietnamese
+      label and a 30-character URL in the tightest spot.
+- [ ] Sheets and popovers: Esc closes, focus moves in and comes back to the opener, the page behind does not scroll,
+      the InfoTip opens above a sheet and stays inside the viewport at 320 px (its placement function has unit
+      tests), every icon-only button has an `aria-label`, every target is at least 40–44 px.
+- [ ] A page with a speed budget (a public page people open from a QR on 4G): its scripts stay within the budget
+      (gzip, measured from the build output, failing the build when over) and its largest paint is measured with
+      throttling (Slow 4G + 4x CPU, 375 px @ 2x and 393 px @ 3x, empty cache, p75 of ~8 runs ≤ 2 s). A shared
+      component imported by the not-found page or the root layout can drag a heavy library (framer-motion) into
+      every page: check after touching shared code.
+- [ ] Print layouts (letters, cards, manuals): the browser's print preview at 100 %, A4, backgrounds on; text never
+      crosses the cut / safe lines; every QR in print reads back with a phone.
+- [ ] Every page shows the language it was asked for (the mobile check opens each page per language) and nothing
+      sits between the header and the page on phones.
 - [ ] The project's own gate (lint, typecheck, build, tests, e2e) is green; screenshots of the result shown to the
       user.
 

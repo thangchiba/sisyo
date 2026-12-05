@@ -7,6 +7,7 @@ The style mixes three kinds of picture. Use each where it is strongest:
 | Real screen captures of the product, in CSS phones | hero stack, "more than X", product tour | proof: the visitor sees the actual product, not an illustration |
 | Generated photos in the gold light | "N ways" (a hand tapping a card), closing CTA (an atrium) | mood and the human moment; same warm gold as the UI |
 | CSS-drawn mini scenes | the animated tiles (QR, NFC, wallet, URL) | crisp at any size, theme-aware, cost no download |
+| Flat illustrations (one style anchor) | the business page: number cards, use cases, features, price badges | explains an abstract benefit (turnover, search, a dashboard) without a stock photo; 2–15 kB each |
 
 ## Generating photos with `codex exec`
 
@@ -41,6 +42,30 @@ Prompts that worked (adapt the subject):
 
 Always: "No text, no letters, no logos, no watermarks" (generated text is garbage and logos are a legal risk), and
 blank screens / blank cards so the real product goes on them.
+
+## Flat illustrations for a business page
+
+Make ONE image first and approve it as the **style anchor**, then pass it (`-i ref/anchor.webp`) to every later
+prompt with "match the attached style anchor exactly", so twenty pictures look like one set. No text inside any image:
+words and numbers stay HTML (translatable, searchable, true).
+
+Style block that worked (shared by every prompt): *Japanese flat illustration, thin warm dark-brown outlines
+(#3a2a1c), soft flat fills, cute chibi business people with big heads, simple faces and rosy cheeks, small gold
+sparkle stars, lots of calm empty space. Palette only warm ivory, cream (#f3e6c8), champagne gold (#e6bf6a, #d4a24a),
+deep gold (#b07a1c), navy (#2c3550), light wood (#e9c99a), warm skin, dark-brown hair, rare soft terracotta
+(#e08a6a). NO text, letters, numbers, digits, currency signs or logos anywhere.* Tiles add *background solid flat warm
+ivory (#fbf6ea) edge to edge*; describe the scene concretely (who holds what, what floats where, "a dashboard made only
+of shapes", "an obviously EMPTY box").
+
+- Tiles: 480 px squares, WebP q78. They keep their ivory ground in both themes, like the phone screens.
+- **Medallion badges** (price facts: "no setup fee", "per member", "two months free"): *ONE round medallion badge: a
+  perfect circle, centred, filling about 92 % of the square frame, flat, seen straight on; a champagne-gold rim of two
+  thin concentric rings (outer deep gold, inner lighter gold), a warm ivory disc inside; outside the circle pure flat
+  white, no shadow, nothing sticking out* + one small object inside. Cut out with an anti-aliased circular alpha mask,
+  192 px (2x of 96), WebP with alpha; the fact itself in HTML under it.
+- **The owner's own logo** (never generated): remove the white background so it sits on both themes: near-white
+  areas joined to the border are background; a ~3 px edge band gets colour-to-alpha against white with the colour
+  un-premultiplied (no white halo on black); everything inside stays opaque. Check it zoomed in on the dark ground.
 
 ## A real screen into a generated phone
 
